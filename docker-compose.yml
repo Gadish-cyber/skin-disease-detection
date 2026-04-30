@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  api:
+    build: .
+    container_name: skin-disease-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./model:/app/model
+      - ./logs:/app/logs
+      - ./dataset:/app/dataset
+    environment:
+      - MODEL_NAME=skin_disease_model
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - LOG_LEVEL=INFO
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Optional: Streamlit UI service
+  # Uncomment to enable Streamlit frontend
+  # streamlit:
+  #   build: .
+  #   container_name: skin-disease-ui
+  #   ports:
+  #     - "8501:8501"
+  #   volumes:
+  #     - ./streamlit_app.py:/app/streamlit_app.py
+  #     - ./model:/app/model
+  #   command: ["streamlit", "run", "streamlit_app.py", "--server.address=0.0.0.0"]
+  #   depends_on:
+  #     - api
+  #   restart: unless-stopped
